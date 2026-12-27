@@ -1,0 +1,120 @@
+{
+  "format": "pocketmesh",
+  "version": 1,
+  "name": "Everything",
+  "displayUnit": "cm",
+  "materials": [
+    {
+      "id": "red",
+      "name": "Red",
+      "baseColor": [0.8, 0.1, 0.1, 1],
+      "metallic": 0,
+      "roughness": 0.5,
+      "emissive": [0.1, 0, 0]
+    },
+    {
+      "id": "glass",
+      "baseColor": [0.2, 0.5, 0.9, 0.4],
+      "metallic": 0,
+      "alphaMode": "BLEND",
+      "doubleSided": true
+    },
+    {
+      "id": "cut",
+      "alphaMode": "MASK",
+      "alphaCutoff": 0.3
+    }
+  ],
+  "meshes": [
+    {
+      "id": "box",
+      "positions": [-10, -10, 0, 10, -10, 0, 10, 10, 0, -10, 10, 0, -10, -10, 20, 10, -10, 20, 10, 10, 20, -10, 10, 20],
+      "faceSizes": [4, 4, 4, 4, 4, 4],
+      "corners": [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7],
+      "faceMaterial": [0, 1, 2, 0, 1, 3],
+      "faceSmooth": [1, 0, 1, 1, 0, 1],
+      "edgeAttrs": {
+        "edges": [0, 1, 4, 5],
+        "crease": [1, 0.5],
+        "sharp": [1, 0],
+        "seam": [0, 1]
+      },
+      "cornerAttrs": {
+        "uv0": [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1],
+        "color0": [1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5]
+      }
+    },
+    {
+      "id": "ell",
+      "positions": [0, 0, 0, 20, 0, 0, 20, 6, 0, 6, 6, 0, 6, 15, 0, 0, 15, 0, 30, 0, 0, 30, 5, 5],
+      "faceSizes": [6],
+      "corners": [0, 1, 2, 3, 4, 5],
+      "looseEdges": [6, 7]
+    }
+  ],
+  "objects": [
+    {
+      "id": "a",
+      "name": "Box",
+      "parent": null,
+      "mesh": "box",
+      "translate": [0, 0, 0],
+      "rotate": [0, 0, 30],
+      "scale": [1, 1, 1.5],
+      "visible": true,
+      "materialSlots": ["red", "glass", "cut"],
+      "modifiers": [
+        {
+          "id": "m1",
+          "type": "subdivide",
+          "enabled": true,
+          "params": {
+            "levels": 2,
+            "scheme": "catmull-clark"
+          }
+        },
+        {
+          "id": "m2",
+          "type": "array",
+          "enabled": true,
+          "params": {
+            "count": 2,
+            "offset": [30, 0, 0]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "L",
+      "parent": "a",
+      "mesh": "ell",
+      "translate": [0, -40, 0],
+      "rotate": [90, 20, -45],
+      "scale": [-1, 1, 1],
+      "visible": true,
+      "materialSlots": [],
+      "modifiers": []
+    },
+    {
+      "id": "c",
+      "name": "Hidden",
+      "parent": null,
+      "mesh": "box",
+      "translate": [0, 0, 50],
+      "rotate": [0, 0, 0],
+      "scale": [1, 1, 1],
+      "visible": false,
+      "materialSlots": [],
+      "modifiers": []
+    }
+  ],
+  "extras": {
+    "mesh-node": {
+      "camera": [1, 2, 3]
+    }
+  },
+  "future": {
+    "keep": [1, 2]
+  }
+}
