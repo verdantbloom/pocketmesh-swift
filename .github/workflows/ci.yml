@@ -100,6 +100,17 @@ jobs:
           xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh
           -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build"
           -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
+      - name: Diagnose the files window
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          xcrun simctl spawn "$SIMULATOR" log show --last 12m --style compact --info --predicate 'subsystem CONTAINS "DocumentManager" OR subsystem CONTAINS "FileProvider" OR process == "PocketMesh" OR process CONTAINS "DocumentManager"' > "$RUNNER_TEMP/screenshots/files-window.log" || true
+          xcodebuild build-for-testing -project App/PocketMesh.xcodeproj -scheme PocketMesh \
+            -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build-adhoc" CODE_SIGN_IDENTITY=- -quiet
+          xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh \
+            -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build-adhoc" \
+            -only-testing:PocketMeshUITests/AppUITests/testSavesAndOpensThroughTheFilesWindow \
+            -only-testing:PocketMeshUITests/AppUITests/testSavesAndOpensThroughTheFilesWindowAfterAsking
       - name: Open a document on a simulated iPad
         if: success() || failure()
         run: |

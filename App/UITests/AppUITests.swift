@@ -164,30 +164,45 @@ final class AppUITests: XCTestCase {
         keepScreenshot("14-save-window")
         save.tap()
         XCTAssertTrue(app.buttons["Add cube"].waitForExistence(timeout: 30))
-        app.buttons["Add cube"].tap()
-        XCTAssertEqual(counts, "24 vertices · 36 edges · 18 faces")
 
+        // Nothing is unsaved now, so these do not ask.
+        app.buttons["File"].tap()
+        app.buttons["New"].tap()
+        XCTAssertEqual(counts, "8 vertices · 12 edges · 6 faces")
+        app.buttons["File"].tap()
+        app.buttons["Open…"].tap()
+        pickTheSavedFile()
+        keepScreenshot("17-opened-again")
+    }
+
+    /// Runs after the test above, whose file it opens.
+    func testSavesAndOpensThroughTheFilesWindowAfterAsking() {
+        launch()
+        app.buttons["Add cube"].tap()
+        app.buttons["Add cube"].tap()
         app.buttons["File"].tap()
         app.buttons["Open…"].tap()
         XCTAssertTrue(app.buttons["Discard changes"].waitForExistence(timeout: 10))
         keepScreenshot("15-asks-first")
         app.buttons["Discard changes"].tap()
-        // The window starts with recent files, and there are none.
-        app.tabBars.buttons["Browse"].tap()
+        pickTheSavedFile()
+    }
+
+    private func pickTheSavedFile() {
+        // The window starts with recent files.
+        let browse = app.tabBars.buttons["Browse"]
+        XCTAssertTrue(browse.waitForExistence(timeout: 30))
+        browse.tap()
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Untitled'")).firstMatch
         let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'On My iPhone'")).firstMatch
         if !file.waitForExistence(timeout: 5), folder.exists { folder.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 30))
         sleep(2)
         keepScreenshot("16-open-window")
-        // The thumbnail opens the file; its name, in the middle of the cell, does not.
-        for height in [0.2, 0.35, 0.5] where file.exists {
-            file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height)).tap()
-            if file.waitForNonExistence(timeout: 5) { break }
-        }
+        file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+        if !file.waitForNonExistence(timeout: 5) { file.press(forDuration: 0.15) }
         let back = NSPredicate(format: "label == %@", "16 vertices · 24 edges · 12 faces")
-        wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 30)
-        keepScreenshot("17-opened-again")
+        wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 15)
     }
 
     func testSharesAGLBFile() {
