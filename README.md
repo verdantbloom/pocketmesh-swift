@@ -51,9 +51,8 @@ The app needs a Mac with Xcode 26 or newer. Open `App/PocketMesh.xcodeproj` and 
 device, pick your own team under Signing. CI builds the app without signing, uses it on a simulated iPhone, and keeps
 the screenshots as an artifact of the run.
 
-Not proven yet: picking a file in the "Open" window. In the Simulator, iOS mostly keeps that window open and never hands
-the file to the app; the UI test marks this as an expected failure. Saving through the window, and opening a file by its
-path, are tested. Nothing has been tried on a real iPhone or iPad.
+The two tests that save and open through the Files window use a build with an ad-hoc signature, which needs no Apple
+account. Nothing has been tried on a real iPhone or iPad yet.
 
 ## Layout
 

@@ -104,14 +104,17 @@ jobs:
           cp Fixtures/everything.pmesh "$data/Documents/"
           if ! xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh \
             -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build" \
-            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            -skip-testing:PocketMeshUITests/AppUITests/testSavesThroughTheFilesWindow \
+            -skip-testing:PocketMeshUITests/AppUITests/testSavesThroughTheFilesWindowThenOpens
           then
             # xcodebuild itself does not say why tests did not start.
             xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult"
             exit 1
           fi
-      # The same with an ad-hoc signature, which is made on the spot and needs no Apple account.
-      - name: Files window with an ad-hoc signature
+      # iOS does not hand a picked file to an unsigned app. An ad-hoc signature is made on the spot and needs no Apple
+      # account.
+      - name: Save and open through the files window, ad-hoc signature
         run: |
           xcodebuild build-for-testing -project App/PocketMesh.xcodeproj -scheme PocketMesh \
             -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build-adhoc" CODE_SIGN_IDENTITY=- -quiet
