@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+build/
+.gradle/
+.build/
+.kotlin/
+local.properties
+__pycache__/
+*.apk
+.DS_Store
