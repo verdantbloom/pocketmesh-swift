@@ -180,7 +180,11 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(file.waitForExistence(timeout: 30))
         sleep(2)
         keepScreenshot("16-open-window")
-        file.tap()
+        // The thumbnail opens the file; its name, in the middle of the cell, does not.
+        for height in [0.2, 0.35, 0.5] where file.exists {
+            file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height)).tap()
+            if file.waitForNonExistence(timeout: 5) { break }
+        }
         let back = NSPredicate(format: "label == %@", "16 vertices · 24 edges · 12 faces")
         wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 30)
         keepScreenshot("17-opened-again")
