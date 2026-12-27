@@ -109,6 +109,7 @@ jobs:
               -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult" | tee "$RUNNER_TEMP/touch.log"
           }
           # The first launch after the build is slow. It must not count against the tests.
+          xcrun simctl install "$SIMULATOR" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/PocketMesh.app"
           xcrun simctl launch "$SIMULATOR" bar.verdantbloom.mesh -fresh YES
           sleep 20
           xcrun simctl terminate "$SIMULATOR" bar.verdantbloom.mesh
