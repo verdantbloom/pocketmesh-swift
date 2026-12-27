@@ -200,14 +200,9 @@ final class AppUITests: XCTestCase {
         keepScreenshot("16-open-window")
         file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
         let back = NSPredicate(format: "label == %@", "16 vertices · 24 edges · 12 faces")
-        // In the Simulator iOS often fails to resolve the file that it has just handed over ("Could not resolve
-        // bookmark", FP -1005), and never calls the app. Reading a file itself is tested in AppTests.
-        let options = XCTExpectedFailure.Options()
-        options.isStrict = false
-        XCTExpectFailure("The Simulator does not hand over the picked file", options: options) {
-            wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 30)
-        }
+        let opened = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 30)
         keepScreenshot("17-opened-again")
+        XCTAssertEqual(opened, .completed, "\(counts), window still open: \(file.exists), error: \(element("error").exists)")
     }
 
     func testSharesAGLBFile() {

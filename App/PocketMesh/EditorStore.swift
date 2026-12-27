@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OSLog
 import PocketMeshCore
 
 /// The open document and everything the interface does with it: editing, files, export and recovery.
@@ -32,6 +33,8 @@ final class EditorStore {
     var isPickingPlace = false
 
     private var recovery: Task<Void, Never>?
+    /// Says what became of files. Names and contents stay private.
+    private let log = Logger(subsystem: "bar.verdantbloom.mesh", category: "files")
 
     var title: String { file?.deletingPathExtension().lastPathComponent ?? editor.document.name ?? "Untitled" }
 
@@ -46,7 +49,10 @@ final class EditorStore {
 
     func showAll() { fitRequests += 1 }
     func dismissMessage() { message = nil }
-    func report(_ error: Error) { message = Message(text: EditorStore.describe(error), isError: true) }
+    func report(_ error: Error) {
+        log.error("\(String(describing: type(of: error)), privacy: .public) \((error as NSError).code)")
+        message = Message(text: EditorStore.describe(error), isError: true)
+    }
 
     // MARK: Opening
 
@@ -65,6 +71,7 @@ final class EditorStore {
     }
 
     func open(_ url: URL) {
+        log.notice("opening a file")
         isBusy = true
         Task {
             let result = await Task.detached(priority: .userInitiated) {
@@ -72,7 +79,9 @@ final class EditorStore {
             }.value
             isBusy = false
             switch result {
-            case .success(let editor): show(editor, from: url)
+            case .success(let editor):
+                log.notice("opened a file")
+                show(editor, from: url)
             // What was open stays open.
             case .failure(let error): report(error)
             }
