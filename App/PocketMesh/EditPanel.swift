@@ -197,6 +197,7 @@ private struct DistanceField: View {
     private func apply() {
         let plain = text.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "\u{2212}", with: "-")
         guard let value = Double(plain) else { return }
-        store.edit { $0.setDistance(value * unit.millimetres) }
+        let distance = value * unit.millimetres
+        store.edit { $0.setDistance(distance) }
     }
 }

@@ -35,7 +35,8 @@ final class EditorStore {
 
     var title: String { file?.deletingPathExtension().lastPathComponent ?? editor.document.name ?? "Untitled" }
 
-    /// Every change of the editor goes through here.
+    /// Every change of the editor goes through here. `change` must not read the store: Swift stops the app when
+    /// something is read while it is being changed.
     func edit(_ change: (inout Editor) -> Void) {
         let before = editor.step
         change(&editor)

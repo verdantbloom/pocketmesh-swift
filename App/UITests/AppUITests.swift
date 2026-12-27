@@ -113,7 +113,7 @@ final class AppUITests: XCTestCase {
         // The middle of the upright edge below that corner.
         place(right, up - 8.66).tap()
         XCTAssertEqual(selected, "1 edge selected")
-        app.buttons["Multiple"].tap()
+        app.switches["Multiple"].tap()
         place(right - 8.66, up + 2.5).tap()
         XCTAssertEqual(selected, "2 edges selected")
         keepScreenshot("10-edges")
@@ -172,7 +172,11 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Discard changes"].waitForExistence(timeout: 10))
         keepScreenshot("15-asks-first")
         app.buttons["Discard changes"].tap()
+        // The window starts with recent files, and there are none.
+        app.tabBars.buttons["Browse"].tap()
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Untitled'")).firstMatch
+        let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'On My iPhone'")).firstMatch
+        if !file.waitForExistence(timeout: 5), folder.exists { folder.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 30))
         sleep(2)
         keepScreenshot("16-open-window")

@@ -115,9 +115,11 @@ jobs:
           xcrun simctl io "$id" screenshot "$RUNNER_TEMP/screenshots/ipad.png"
           # Fails if the app is no longer running.
           xcrun simctl terminate "$id" bar.verdantbloom.mesh
-      - name: Collect the screenshots of the tests
+      - name: Collect the screenshots of the tests and any crash reports
         if: always()
         run: |
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          cp ~/Library/Logs/DiagnosticReports/PocketMesh* "$RUNNER_TEMP/screenshots" 2>/dev/null || true
           if [ -d "$RUNNER_TEMP/tests.xcresult" ]; then
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots/tests"
           fi
