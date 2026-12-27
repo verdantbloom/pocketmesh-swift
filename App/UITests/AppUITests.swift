@@ -173,9 +173,8 @@ final class AppUITests: XCTestCase {
         XCTAssertEqual(counts, "8 vertices · 12 edges · 6 faces")
     }
 
-    /// Opens the file of the test above, which must have run before. The app needs a signature, and one without a
-    /// certificate is enough: iOS does not hand files of other places to an app that has none.
-    func testZOpensThroughTheFilesWindow() {
+    /// Opens the file of the test above, which must have run before.
+    func testSavesThroughTheFilesWindowThenOpens() {
         launch()
         app.buttons["Add cube"].tap()
         app.buttons["Add cube"].tap()
@@ -188,9 +187,13 @@ final class AppUITests: XCTestCase {
         let browse = app.tabBars.buttons["Browse"]
         XCTAssertTrue(browse.waitForExistence(timeout: 30))
         browse.tap()
+        // It may start in the folder used last. In the Simulator, tapping a file does nothing there until the
+        // folder has been opened by hand, so go back to the list of places first.
+        let folder = app.cells["DOC.sidebar.item.On My iPhone"]
+        if !folder.waitForExistence(timeout: 5) { app.buttons["BackButton"].tap() }
+        XCTAssertTrue(folder.waitForExistence(timeout: 30))
+        folder.tap()
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Untitled'")).firstMatch
-        let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'On My iPhone'")).firstMatch
-        if !file.waitForExistence(timeout: 5), folder.exists { folder.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 30))
         sleep(2)
         keepScreenshot("16-open-window")

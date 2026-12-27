@@ -100,17 +100,6 @@ jobs:
           xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh
           -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build"
           -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
-          -skip-testing:PocketMeshUITests/AppUITests/testZOpensThroughTheFilesWindow
-      # iOS hands files that the user picked only to an app with a signature. This one is made on the spot and needs
-      # no certificate, account or secret.
-      - name: Open a file through the files window, with an ad-hoc signature
-        run: |
-          xcodebuild build-for-testing -project App/PocketMesh.xcodeproj -scheme PocketMesh \
-            -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build-adhoc" CODE_SIGN_IDENTITY=- -quiet
-          xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh \
-            -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build-adhoc" \
-            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests-adhoc.xcresult" \
-            -only-testing:PocketMeshUITests/AppUITests/testZOpensThroughTheFilesWindow
       - name: Open a document on a simulated iPad
         if: success() || failure()
         run: |
@@ -131,11 +120,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/screenshots"
           cp ~/Library/Logs/DiagnosticReports/PocketMesh* "$RUNNER_TEMP/screenshots" 2>/dev/null || true
-          for name in tests tests-adhoc; do
-            if [ -d "$RUNNER_TEMP/$name.xcresult" ]; then
-              xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$name.xcresult" --output-path "$RUNNER_TEMP/screenshots/$name"
-            fi
-          done
+          if [ -d "$RUNNER_TEMP/tests.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots/tests"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
