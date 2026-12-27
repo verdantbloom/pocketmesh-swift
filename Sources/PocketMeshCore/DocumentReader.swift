@@ -24,11 +24,16 @@ extension Document {
     }
 }
 
+/// A name from the document, for use in a message. Its own quotes become single ones, so that the double quotes of a
+/// message always enclose names. The feedback form relies on that to leave them out.
+func quoted(_ name: some StringProtocol) -> String { "\"" + String(name.map { $0 == "\"" ? "'" : $0 }) + "\"" }
+
 /// Short text for a value, for use in a message.
 private func show(_ value: JSON?) -> String {
     guard let value else { return "nothing" }
     if case .array(let items) = value { return "a list of \(items.count)" }
     if case .object = value { return "an object" }
+    if let text = value.string { return quoted(text.count > 40 ? "\(text.prefix(37))…" : text) }
     let text = value.compact()
     return text.count > 40 ? "\(text.prefix(37))…" : text
 }
@@ -87,7 +92,7 @@ private struct Reader {
         var out: [T] = []
         for (i, item) in items.enumerated() {
             let id = item.object?["id"]?.string ?? ""
-            let label = "\(place)\(kind) " + (id.isEmpty ? "number \(i + 1)" : "\"\(id)\"")
+            let label = "\(place)\(kind) " + (id.isEmpty ? "number \(i + 1)" : quoted(id))
             guard let object = item.object else {
                 at("\(label) ") { $0.report("must be an object, not \(show(item))") }
                 continue

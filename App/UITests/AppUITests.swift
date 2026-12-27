@@ -11,7 +11,8 @@ final class AppUITests: XCTestCase {
     }
 
     private func launch(_ arguments: String...) {
-        app.launchArguments = ["-fresh", "YES"] + arguments
+        // No test may reach the real feedback service.
+        app.launchArguments = ["-fresh", "YES", "-feedbackPort", "1"] + arguments
         app.launch()
         XCTAssertTrue(viewport.waitForExistence(timeout: 60))
     }

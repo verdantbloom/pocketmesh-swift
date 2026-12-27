@@ -137,7 +137,7 @@ public struct Document: Equatable, Sendable {
         let transforms = worldTransforms()
         for object in objects {
             guard let (mesh, found) = geometry(of: object)?.applying(object.modifiers) else { continue }
-            issues += found.map { "\(object.name): \($0)" }
+            issues += found.map { "\(quoted(object.name)): \($0)" }
             let base = out.positions.count, transform = transforms[object.id]!
             out.positions += mesh.positions.map(transform.point)
             out.faceSizes += mesh.faceSizes

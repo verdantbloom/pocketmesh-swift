@@ -5,12 +5,14 @@ import SwiftUI
 /// move the 3D view.
 struct EditPanel: View {
     let store: EditorStore
+    /// For a picture that others will see.
+    let hidesNames: Bool
 
     private static let row = 44.0
 
     var body: some View {
         VStack(spacing: 8) {
-            StatusLines(editor: store.editor)
+            StatusLines(editor: store.editor, hidesNames: hidesNames)
             if let tool = store.editor.tool {
                 DistanceField(store: store, tool: tool).frame(height: EditPanel.row)
                 lockPicker(tool).frame(height: EditPanel.row)
@@ -118,6 +120,7 @@ private struct ToolLabel: View {
 /// What is selected, and how large the scene is.
 private struct StatusLines: View {
     let editor: Editor
+    let hidesNames: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -143,8 +146,8 @@ private struct StatusLines: View {
             }
         }
         let n = editor.selectedObjects.count
-        if n == 1, let object = editor.activeObject { return "\(object.name) selected" }
-        return n == 0 ? "Tap an object to select it" : "\(n) objects selected"
+        if n == 1, !hidesNames, let object = editor.activeObject { return "\(object.name) selected" }
+        return n == 0 ? "Tap an object to select it" : count(n, "object", "objects") + " selected"
     }
 }
 

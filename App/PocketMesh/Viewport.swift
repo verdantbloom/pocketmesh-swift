@@ -15,7 +15,7 @@ struct Viewport: UIViewRepresentable {
     func updateUIView(_ view: ViewportView, context: Context) { view.update(revision: revision, fitRequests: fitRequests) }
 }
 
-final class ViewportView: MTKView, MTKViewDelegate {
+final class ViewportView: MTKView, MTKViewDelegate, DrawsItself {
     private let store: EditorStore
     private var renderer: Renderer?
     private var revision = -1
@@ -160,5 +160,12 @@ final class ViewportView: MTKView, MTKViewDelegate {
             camera: camera, size: Vec2(Double(drawableSize.width), Double(drawableSize.height)),
             scale: Float(contentScaleFactor), to: pass
         ) { $0.present(drawable) }
+    }
+
+    func still() -> UIImage? {
+        renderer?.image(
+            camera: camera, size: Vec2(Double(drawableSize.width), Double(drawableSize.height)),
+            scale: Float(contentScaleFactor)
+        ).map { UIImage(cgImage: $0) }
     }
 }

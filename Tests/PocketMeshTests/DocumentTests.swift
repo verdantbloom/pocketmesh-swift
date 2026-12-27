@@ -1,3 +1,4 @@
+import Feedback
 import Foundation
 import Testing
 
@@ -124,7 +125,29 @@ private let wrongObjects: [([String], String)] = [
         #expect(try JSON(parsing: Array(saved.utf8)).hasSameValue(as: original))
         #expect(saved.contains("123456789012345678901234567890"))
         #expect(try parse(saved).text() == saved)
-        #expect(document.flattened().issues == ["o: Modifier \"x\" (melt) was skipped: this app does not know this type yet."])
+        #expect(document.flattened().issues == ["\"o\": Modifier \"x\" (\"melt\") was skipped: this app does not know this type yet."])
+    }
+
+    /// The feedback form shows messages to everybody, so it must be able to leave out every name.
+    @Test func messagesCanLoseTheirNames() throws {
+        for name in ["secret", #"my \"secret\" part"#, #"\"secret"#, "“secret", "secret” a/b", #"a \" “secret\nsecret"#,
+            #"aaaaaaaaaaaaaaaaaaaaaaaaaa\"secret \"aaaaaaaaaaaaaaaaaaaa"#]
+        {
+            let wrong = document(objects: [
+                object(name, #""parent":"x \#(name)""#),
+                object("b", #""materialSlots":["\#(name)"],"modifiers":[{"id":"\#(name)","type":7}]"#),
+            ])
+            let error = #expect(throws: InvalidDocument.self) { try parse(wrong) }
+            let problems = try #require(error?.problems)
+            #expect(problems.count == 5)
+            let odd = object("o", #""name":"\#(name)","modifiers":[{"id":"\#(name)","type":"\#(name)","enabled":true,"params":{}}]"#)
+            let skipped = Editor(try parse(document(objects: [odd]))).scene.issues
+            #expect(skipped.count == 1)
+            for message in problems + skipped + [(problems + skipped).joined(separator: "\n")] {
+                #expect(message.contains("secret") || message.contains("\"b\""))
+                #expect(!FeedbackReport.withoutNames(message).contains("secret"), "\(message)")
+            }
+        }
     }
 
     @Test func unknownKeysSurviveEditing() throws {

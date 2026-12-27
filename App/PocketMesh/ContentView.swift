@@ -1,3 +1,4 @@
+import Feedback
 import PocketMeshCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -5,6 +6,7 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @Bindable var store: EditorStore
 
+    @State private var feedback = FeedbackForm()
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
 
@@ -23,20 +25,24 @@ struct ContentView: View {
                         .padding(8)
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    if let message = store.message { MessageBanner(message: message, dismiss: store.dismissMessage) }
+                    if let message = store.message {
+                        MessageBanner(
+                            text: feedback.isTakingPicture ? FeedbackReport.withoutNames(message.text) : message.text,
+                            isError: message.isError, dismiss: store.dismissMessage)
+                    }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if !isPanelBeside { EditPanel(store: store).padding().background(.bar) }
+                    if !isPanelBeside { panel.padding().background(.bar) }
                 }
                 .safeAreaInset(edge: .trailing, spacing: 0) {
                     if isPanelBeside {
-                        ScrollView { EditPanel(store: store).padding() }
+                        ScrollView { panel.padding() }
                             .scrollBounceBehavior(.basedOnSize)
                             .frame(width: 320)
                             .background(.bar)
                     }
                 }
-                .navigationTitle(store.title)
+                .navigationTitle(feedback.isTakingPicture ? "pocketmesh" : store.title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar { toolbar }
@@ -56,7 +62,10 @@ struct ContentView: View {
         ) { next in
             Button("Discard changes", role: .destructive) { store.goOn(with: next) }
         }
+        .feedback(feedback)
     }
+
+    private var panel: some View { EditPanel(store: store, hidesNames: feedback.isTakingPicture) }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         let isToolRunning = store.editor.tool != nil
@@ -67,6 +76,7 @@ struct ContentView: View {
                 Button("Save", systemImage: "square.and.arrow.down") { store.save() }
                     .disabled(store.file != nil && !store.editor.hasChanges)
                 Button("Save as…", systemImage: "square.and.arrow.down.on.square") { store.isPickingPlace = true }
+                Button("Send feedback", systemImage: "bubble.left") { feedback.open(state: store.feedbackState) }
             }
             .disabled(isToolRunning)
         }
@@ -100,14 +110,15 @@ private struct SaveWindow: ViewModifier {
 }
 
 private struct MessageBanner: View {
-    let message: EditorStore.Message
+    let text: String
+    let isError: Bool
     let dismiss: () -> Void
 
     var body: some View {
         HStack(alignment: .top) {
-            Image(systemName: message.isError ? "exclamationmark.triangle.fill" : "info.circle.fill")
+            Image(systemName: isError ? "exclamationmark.triangle.fill" : "info.circle.fill")
                 .accessibilityHidden(true)
-            Text(message.text).font(.callout).accessibilityIdentifier(message.isError ? "error" : "notice")
+            Text(text).font(.callout).accessibilityIdentifier(isError ? "error" : "notice")
             Spacer()
             Button("Dismiss", systemImage: "xmark", action: dismiss)
                 .labelStyle(.iconOnly)
@@ -116,6 +127,6 @@ private struct MessageBanner: View {
         .padding(.leading)
         .padding(.vertical, 8)
         .foregroundStyle(.white)
-        .background(message.isError ? Color(red: 0.55, green: 0.13, blue: 0.13) : Color(red: 0.16, green: 0.27, blue: 0.42))
+        .background(isError ? Color(red: 0.55, green: 0.13, blue: 0.13) : Color(red: 0.16, green: 0.27, blue: 0.42))
     }
 }

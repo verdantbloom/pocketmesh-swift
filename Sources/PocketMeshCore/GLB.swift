@@ -215,7 +215,7 @@ private struct GLBWriter {
         func rounded(_ v: Vec3) -> Vec3 { Vec3(SIMD3<Float>(v)) }
         let low = rounded(bounds.min), high = rounded(bounds.max)
         guard low.isFinite, high.isFinite else {
-            throw ExportError(message: "\"\(object.name)\" is too large for a GLB file, which stores 32-bit numbers.")
+            throw ExportError(message: "\(quoted(object.name)) is too large for a GLB file, which stores 32-bit numbers.")
         }
         return (low, high)
     }

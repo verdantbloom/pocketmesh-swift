@@ -1,3 +1,4 @@
+import CoreGraphics
 import Metal
 import PocketMeshCore
 import simd
@@ -107,6 +108,47 @@ final class Renderer {
         encoder.endEncoding()
         finish(commands)
         commands.commit()
+    }
+
+    /// The same frame as an image. What is on screen itself cannot be read back.
+    func image(camera: OrbitCamera, size: Vec2, scale: Float) -> CGImage? {
+        let width = Int(size.x)
+        let height = Int(size.y)
+        func texture(_ format: MTLPixelFormat, samples: Int) -> MTLTexture? {
+            let d = MTLTextureDescriptor.texture2DDescriptor(
+                pixelFormat: format, width: width, height: height, mipmapped: false)
+            d.usage = .renderTarget
+            d.sampleCount = samples
+            d.textureType = samples > 1 ? .type2DMultisample : .type2D
+            d.storageMode = samples > 1 ? .private : .shared
+            return device.makeTexture(descriptor: d)
+        }
+        guard width > 0, height > 0, let target = texture(Renderer.colorFormat, samples: 1),
+            let color = texture(Renderer.colorFormat, samples: Renderer.sampleCount),
+            let depth = texture(Renderer.depthFormat, samples: Renderer.sampleCount),
+            let context = CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
+            let pixels = context.data
+        else { return nil }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = color
+        pass.colorAttachments[0].resolveTexture = target
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].storeAction = .multisampleResolve
+        pass.colorAttachments[0].clearColor = Renderer.background
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.clearDepth = 1
+
+        var commands: MTLCommandBuffer?
+        draw(camera: camera, size: size, scale: scale, to: pass) { commands = $0 }
+        commands?.waitUntilCompleted()
+        guard commands?.status == .completed else { return nil }
+        target.getBytes(
+            pixels, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+        return context.makeImage()
     }
 
     private func encode(

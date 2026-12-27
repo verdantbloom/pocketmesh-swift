@@ -60,7 +60,7 @@ public struct SceneModel: Sendable {
                 object: object, transform: transform, shape: shape, points: shape.mesh.positions.map(transform.point),
                 colors: object.materialSlots.map(document.viewColor))
         }
-        issues = items.flatMap { item in item.shape.issues.map { "\(item.object.name): \($0)" } }
+        issues = items.flatMap { item in item.shape.issues.map { "\(quoted(item.object.name)): \($0)" } }
         bounds = Bounds(items.lazy.flatMap(\.points))
     }
 

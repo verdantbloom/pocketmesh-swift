@@ -34,7 +34,7 @@ extension Mesh {
                 default: throw Skip(reason: "this app does not know this type yet")
                 }
             } catch {
-                issues.append("Modifier \"\(m.id)\" (\(m.type)) was skipped: \(error.reason).")
+                issues.append("Modifier \(quoted(m.id)) (\(quoted(m.type))) was skipped: \(error.reason).")
             }
         }
         return (mesh, issues)

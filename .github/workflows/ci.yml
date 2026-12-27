@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, m0]
+    branches: [main, m0, feedback]
   pull_request:
 
 permissions:
@@ -46,7 +46,8 @@ jobs:
       - run: swift run pmesh conformance
       - run: swift run pmesh conformance Fixtures
       - run: swift build -c release
-      - run: swift test --disable-xctest --sanitize=address --scratch-path .build/address
+      # The skipped test makes a real connection, and URLSession on Linux itself leaks a few bytes for each.
+      - run: swift test --disable-xctest --sanitize=address --scratch-path .build/address --skip aClosedPortMeansLater
       - run: swift test --disable-xctest --sanitize=thread --scratch-path .build/thread
 
   app:
@@ -131,19 +132,27 @@ jobs:
           id=$(xcrun simctl list devices available --json | jq -r \
             '[.devices | to_entries | sort_by(.key) | reverse | .[].value[] | select(.name == "iPad (A16)")][0].udid')
           test "$id" != null
+          echo "IPAD=$id" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/PocketMesh.app"
-          xcrun simctl launch "$id" bar.verdantbloom.mesh -fresh YES -open "$PWD/Fixtures/everything.pmesh"
+          xcrun simctl launch "$id" bar.verdantbloom.mesh -fresh YES -feedbackPort 1 -open "$PWD/Fixtures/everything.pmesh"
           sleep 20
           xcrun simctl io "$id" screenshot "$RUNNER_TEMP/screenshots/ipad.png"
           # Fails if the app is no longer running.
           xcrun simctl terminate "$id" bar.verdantbloom.mesh
+      - name: Feedback on the iPad
+        if: success() || failure()
+        run: >
+          xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh
+          -destination "id=$IPAD" -derivedDataPath "$RUNNER_TEMP/build"
+          -only-testing:PocketMeshUITests/FeedbackUITests/testSendsAPictureThatShowsTheSolid
+          -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/ipad.xcresult"
       - name: Collect the screenshots of the tests and any crash reports
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/screenshots"
           cp ~/Library/Logs/DiagnosticReports/PocketMesh* "$RUNNER_TEMP/screenshots" 2>/dev/null || true
-          for name in tests tests-adhoc; do
+          for name in tests tests-adhoc ipad; do
             if [ -d "$RUNNER_TEMP/$name.xcresult" ]; then
               xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$name.xcresult" --output-path "$RUNNER_TEMP/screenshots/$name"
             fi
