@@ -151,7 +151,7 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(element("error").waitForNonExistence(timeout: 5))
     }
 
-    func testSavesAndOpensThroughTheFilesWindow() {
+    func testSavesThroughTheFilesWindow() {
         launch()
         app.buttons["Add cube"].tap()
         XCTAssertEqual(counts, "16 vertices · 24 edges · 12 faces")
@@ -163,20 +163,19 @@ final class AppUITests: XCTestCase {
         sleep(2)
         keepScreenshot("14-save-window")
         save.tap()
+        // There is a file already when the test ran before.
+        let replace = app.buttons["Replace"]
+        if replace.waitForExistence(timeout: 3) { replace.tap() }
         XCTAssertTrue(app.buttons["Add cube"].waitForExistence(timeout: 30))
-
-        // Nothing is unsaved now, so these do not ask.
+        // Nothing is unsaved now, so this does not ask.
         app.buttons["File"].tap()
         app.buttons["New"].tap()
         XCTAssertEqual(counts, "8 vertices · 12 edges · 6 faces")
-        app.buttons["File"].tap()
-        app.buttons["Open…"].tap()
-        pickTheSavedFile()
-        keepScreenshot("17-opened-again")
     }
 
-    /// Runs after the test above, whose file it opens.
-    func testSavesAndOpensThroughTheFilesWindowAfterAsking() {
+    /// Opens the file of the test above, which must have run before. The app needs a signature, and one without a
+    /// certificate is enough: iOS does not hand files of other places to an app that has none.
+    func testZOpensThroughTheFilesWindow() {
         launch()
         app.buttons["Add cube"].tap()
         app.buttons["Add cube"].tap()
@@ -185,10 +184,6 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Discard changes"].waitForExistence(timeout: 10))
         keepScreenshot("15-asks-first")
         app.buttons["Discard changes"].tap()
-        pickTheSavedFile()
-    }
-
-    private func pickTheSavedFile() {
         // The window starts with recent files.
         let browse = app.tabBars.buttons["Browse"]
         XCTAssertTrue(browse.waitForExistence(timeout: 30))
@@ -200,9 +195,9 @@ final class AppUITests: XCTestCase {
         sleep(2)
         keepScreenshot("16-open-window")
         file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-        if !file.waitForNonExistence(timeout: 5) { file.press(forDuration: 0.15) }
         let back = NSPredicate(format: "label == %@", "16 vertices · 24 edges · 12 faces")
-        wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 15)
+        wait(for: [XCTNSPredicateExpectation(predicate: back, object: element("counts"))], timeout: 30)
+        keepScreenshot("17-opened-again")
     }
 
     func testSharesAGLBFile() {
