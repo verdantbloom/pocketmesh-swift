@@ -160,7 +160,7 @@ final class AppUITests: XCTestCase {
         app.buttons["Save"].tap()
         let save = app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Save', 'Move'}")).firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 30))
-        let ownFolder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'PocketMesh'")).firstMatch
+        let ownFolder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'pocketmesh'")).firstMatch
         if ownFolder.waitForExistence(timeout: 5) { ownFolder.tap() }
         sleep(2)
         keepScreenshot("14-save-window")
@@ -189,14 +189,12 @@ final class AppUITests: XCTestCase {
         let browse = app.tabBars.buttons["Browse"]
         XCTAssertTrue(browse.waitForExistence(timeout: 30))
         browse.tap()
-        // It may start in the folder used last. Go back to the list of places, so that the way is always the same.
-        let folder = app.cells["DOC.sidebar.item.On My iPhone"]
-        if !folder.waitForExistence(timeout: 5) { app.buttons["BackButton"].tap() }
-        XCTAssertTrue(folder.waitForExistence(timeout: 30))
-        folder.tap()
-        let ownFolder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'PocketMesh'")).firstMatch
-        if ownFolder.waitForExistence(timeout: 5) { ownFolder.tap() }
+        // It shows the folder used last, which is the app's own; if not, that folder is one or two steps away.
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Untitled'")).firstMatch
+        for place in ["On My iPhone", "pocketmesh"] where !file.waitForExistence(timeout: 8) {
+            let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", place)).firstMatch
+            if folder.exists { folder.tap() }
+        }
         XCTAssertTrue(file.waitForExistence(timeout: 30))
         sleep(2)
         keepScreenshot("16-open-window")
