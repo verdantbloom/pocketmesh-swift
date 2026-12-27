@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		C0DE00000000000000000101 /* PocketMesh in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000801 /* PocketMesh */; };
+		C0DE00000000000000000101 /* PocketMeshCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000801 /* PocketMeshCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,7 +57,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C0DE00000000000000000101 /* PocketMesh in Frameworks */,
+				C0DE00000000000000000101 /* PocketMeshCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,7 +119,7 @@
 			);
 			name = PocketMesh;
 			packageProductDependencies = (
-				C0DE00000000000000000801 /* PocketMesh */,
+				C0DE00000000000000000801 /* PocketMeshCore */,
 			);
 			productName = PocketMesh;
 			productReference = C0DE00000000000000000201 /* PocketMesh.app */;
@@ -420,9 +420,9 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		C0DE00000000000000000801 /* PocketMesh */ = {
+		C0DE00000000000000000801 /* PocketMeshCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = PocketMesh;
+			productName = PocketMeshCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

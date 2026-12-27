@@ -5,7 +5,8 @@ let package = Package(
     name: "pocketmesh",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
-        .library(name: "PocketMesh", targets: ["PocketMeshCore"]),
+        // Not "PocketMesh": Xcode then mixes it up with the app, and the UI tests sometimes do not start.
+        .library(name: "PocketMeshCore", targets: ["PocketMeshCore"]),
         .executable(name: "pmesh", targets: ["pmesh"]),
     ],
     targets: [

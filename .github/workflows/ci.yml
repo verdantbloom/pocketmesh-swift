@@ -95,29 +95,15 @@ jobs:
         run: >
           xcodebuild build-for-testing -project App/PocketMesh.xcodeproj -scheme PocketMesh
           -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO -quiet
-      - name: App tests
-        run: >
-          xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh
-          -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:PocketMeshAppTests
-      - name: Touch tests
+      - name: App and touch tests
         run: |
-          set -o pipefail
-          touch_tests() {
-            rm -rf "$RUNNER_TEMP/tests.xcresult"
-            xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh \
-              -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:PocketMeshUITests \
-              -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult" | tee "$RUNNER_TEMP/touch.log"
-          }
-          # The first launch after the build is slow. It must not count against the tests.
-          xcrun simctl install "$SIMULATOR" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/PocketMesh.app"
-          xcrun simctl launch "$SIMULATOR" bar.verdantbloom.mesh -fresh YES
-          sleep 20
-          xcrun simctl terminate "$SIMULATOR" bar.verdantbloom.mesh
-          if ! touch_tests; then
-            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" || true
-            # Now and then the test runner itself does not start. Only then is there a second try.
-            if grep -q "AppUITests .*started" "$RUNNER_TEMP/touch.log"; then exit 1; fi
-            touch_tests
+          if ! xcodebuild test-without-building -project App/PocketMesh.xcodeproj -scheme PocketMesh \
+            -destination "id=$SIMULATOR" -derivedDataPath "$RUNNER_TEMP/build" \
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
+          then
+            # xcodebuild itself does not say why tests did not start.
+            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult"
+            exit 1
           fi
       - name: Open a document on a simulated iPad
         if: success() || failure()
