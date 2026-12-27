@@ -187,8 +187,7 @@ final class AppUITests: XCTestCase {
         let browse = app.tabBars.buttons["Browse"]
         XCTAssertTrue(browse.waitForExistence(timeout: 30))
         browse.tap()
-        // It may start in the folder used last. In the Simulator, tapping a file does nothing there until the
-        // folder has been opened by hand, so go back to the list of places first.
+        // It may start in the folder used last. Go back to the list of places, so that the way is always the same.
         let folder = app.cells["DOC.sidebar.item.On My iPhone"]
         if !folder.waitForExistence(timeout: 5) { app.buttons["BackButton"].tap() }
         XCTAssertTrue(folder.waitForExistence(timeout: 30))
